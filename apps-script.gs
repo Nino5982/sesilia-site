@@ -22,7 +22,22 @@ function doPost(e) {
     const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_NAME);
     // ფორმულების ინექციის თავიდან ასაცილებლად ტექსტს ვუწერთ ' პრეფიქსით თუ = + - @ იწყება
     const safe = s => /^[=+\-@]/.test(s) ? "'" + s : s;
-    sh.appendRow([String(d.id || Utilities.getUuid()).slice(0, 40), dish, safe(name), rating, safe(comment), new Date().toISOString(), AUTO_APPROVE]);
+    const id = String(d.id || Utilities.getUuid()).slice(0, 40);
+    const createdAt = String(d.created_at || new Date().toISOString()).slice(0, 40);
+    if (d.action === 'update') {
+      const values = sh.getDataRange().getValues();
+      let found = false;
+      for (let i = 1; i < values.length; i++) {
+        if (String(values[i][0]) === id) {
+          sh.getRange(i + 1, 1, 1, 7).setValues([[id, dish, safe(name), rating, safe(comment), createdAt, AUTO_APPROVE]]);
+          found = true;
+          break;
+        }
+      }
+      if (!found) sh.appendRow([id, dish, safe(name), rating, safe(comment), createdAt, AUTO_APPROVE]);
+    } else {
+      sh.appendRow([id, dish, safe(name), rating, safe(comment), createdAt, AUTO_APPROVE]);
+    }
     lock.releaseLock();
     return out({ ok: true });
   } catch (err) { return out({ ok: false }); }
