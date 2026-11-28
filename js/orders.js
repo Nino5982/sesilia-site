@@ -54,19 +54,18 @@ function orderText() {
 }
 
 const dishDlg = $("#dishDlg"),
-  cartDlg = $("#cartDlg"),
-  waiterDlg = $("#waiterDlg");
+  cartDlg = $("#cartDlg");
 function openDlg(d) {
   d.showModal();
   document.body.classList.add("lock");
 }
-[dishDlg, cartDlg, waiterDlg].forEach((d) => {
+[dishDlg, cartDlg].forEach((d) => {
   d.addEventListener("close", () => {
-    if (![dishDlg, cartDlg, waiterDlg].some((x) => x.open))
+    if (![dishDlg, cartDlg].some((x) => x.open))
       document.body.classList.remove("lock");
   });
   d.addEventListener("click", (e) => {
-    if (e.target === d && d !== waiterDlg) d.close();
+    if (e.target === d) d.close();
   });
 });
 
@@ -94,8 +93,7 @@ l.length
   <div class="total"><span>${t("total")}</span><span>${fmt(sum)} ${t("cur")}</span></div>
   <div class="o-fields"><input class="field" id="o-table" inputmode="numeric" maxlength="6" placeholder="${t("table")}" aria-label="${t("table")}" value="${esc(tb)}">
   <textarea class="field" id="o-note" maxlength="200" placeholder="${t("note")}" aria-label="${t("note")}">${esc(note)}</textarea></div>
-  <div class="o-actions"><button type="button" class="btn btn-gold" data-waiter>${t("show_waiter")}</button>
-  <a class="btn btn-dark" href="tel:+995${DATA.info.phone}">${t("call_order")} · ${esc(DATA.info.phone_show || DATA.info.phone)}</a>
+  <div class="o-actions"><a class="btn btn-dark" href="tel:+995${DATA.info.phone}">${t("call_order")} · ${esc(DATA.info.phone_show || DATA.info.phone)}</a>
   <a class="btn btn-line" id="o-wa" target="_blank" rel="noopener" href="#">${t("whatsapp")}</a>
   <button type="button" class="btn btn-line" data-copyorder>${t("copy_order")}</button>
   <button type="button" class="btn btn-sm" style="color:var(--coral)" data-clear>${t("clear")}</button></div>`
@@ -108,14 +106,4 @@ l.length
       (DATA.info.wa || "995" + DATA.info.phone) +
       "?text=" +
       encodeURIComponent(orderText());
-}
-function renderWaiter() {
-  const l = lines(),
-    tb = store.get("ses_table", ""),
-    note = store.get("ses_note", "");
-  $("#waiterBox").innerHTML =
-    `<div class="sheet-head"><h3 id="wTitle">${t("waiter_hint")}</h3><button type="button" class="x" style="background:#2a261d;color:#fff" data-closew aria-label="${t("close")}">×</button></div>
-  <div class="sheet-scroll">${tb ? `<div class="w-table">${t("table")} ${esc(tb)}</div>` : ""}
-  <ul class="w-lines">${l.map(({ it, q }) => `<li><span class="q">${q}×</span><span class="n">${esc(L(it.name))}</span>${lang !== "ka" ? `<span class="s">${esc(it.name.ka)}</span>` : ""}</li>`).join("")}</ul>
-  ${note ? `<div class="w-note">${esc(note)}</div>` : ""}<div class="w-total"><span>${t("total")}</span><span>${fmt(cartTotals().sum)} ${t("cur")}</span></div></div>`;
 }

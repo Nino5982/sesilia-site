@@ -87,10 +87,6 @@ document.addEventListener("click", (e) => {
     e.target.closest("dialog").close();
     return;
   }
-  if (g("[data-closew]")) {
-    waiterDlg.close();
-    return;
-  }
   if ((el = g("[data-q]"))) {
     curQty = Math.max(1, Math.min(20, curQty + +el.dataset.q));
     $("#dq").textContent = curQty;
@@ -131,11 +127,6 @@ document.addEventListener("click", (e) => {
     saveCart();
     updateCartUI();
     renderCart();
-    return;
-  }
-  if (g("[data-waiter]")) {
-    renderWaiter();
-    openDlg(waiterDlg);
     return;
   }
   if (g("[data-copyorder]")) {

@@ -1250,76 +1250,6 @@ textarea.field {
   display: grid;
   gap: 10px;
 }
-.waiter {
-  max-width: none;
-  height: 100dvh;
-  max-height: none;
-  border-radius: 0;
-  background: var(--ink);
-  color: #fff;
-  margin: 0;
-}
-.waiter .sheet {
-  height: 100dvh;
-  max-height: none;
-}
-.waiter .sheet-head {
-  padding-top: calc(16px + env(safe-area-inset-top, 0px));
-}
-.w-table {
-  display: inline-block;
-  background: var(--gold);
-  color: var(--ink);
-  font: 800 28px/1 var(--f-head);
-  border-radius: 16px;
-  padding: 12px 18px;
-  margin: 4px 0 16px;
-}
-.w-lines {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 12px;
-}
-.w-lines li {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 6px 14px;
-  align-items: baseline;
-  border-bottom: 1px solid #2e291f;
-  padding-bottom: 12px;
-}
-.w-lines .q {
-  font: 800 34px/1 var(--f-head);
-  color: var(--gold);
-  min-width: 2ch;
-}
-.w-lines .n {
-  font-size: 24px;
-  font-weight: 800;
-  line-height: 1.2;
-}
-.w-lines .s {
-  grid-column: 2;
-  color: #9a9283;
-  font-size: 15px;
-}
-.w-note {
-  margin-top: 16px;
-  padding: 14px;
-  border-radius: 14px;
-  background: #17150f;
-  border: 1px dashed var(--gold);
-  font-size: 20px;
-}
-.w-total {
-  margin-top: 18px;
-  font: 800 26px/1 var(--f-head);
-  display: flex;
-  justify-content: space-between;
-}
-
 /* reveal on scroll */
 .js .reveal {
   opacity: 0;
@@ -1399,7 +1329,7 @@ textarea.field {
   .promo {
     flex-basis: 300px;
   }
-  dialog:not(.waiter) {
+  dialog {
     margin: auto;
     border-radius: 26px;
   }
