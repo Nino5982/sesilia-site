@@ -29,10 +29,8 @@ const store = {
   },
 };
 const fmt = (n) => (Number.isInteger(+n) ? String(+n) : (+n).toFixed(2));
-let lang =
-  store.get("ses_lang", null) ||
-  { ru: "ru", en: "en" }[(navigator.language || "").slice(0, 2)] ||
-  "ka";
+const savedLang = store.get("ses_lang", null);
+let lang = ["ka", "en", "ru"].includes(savedLang) ? savedLang : "ka";
 const t = (k) => (I18N[lang] && I18N[lang][k]) || I18N.ka[k] || k;
 const L = (o) => (o && (o[lang] || o.en || o.ka)) || "";
 const imgSrc = (v) => {

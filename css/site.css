@@ -851,6 +851,17 @@ footer {
   font-size: 13px;
   padding-block: 20px;
 }
+.footer-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.footer-credit {
+  color: #b7ad98;
+  font-size: 12px;
+}
 
 /* bottom bar + order pill */
 .bar {
