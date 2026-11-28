@@ -1180,6 +1180,10 @@
       font-size: 14.5px;
       overflow-wrap: anywhere;
     }
+    .rv-list .rv-edit {
+      justify-self: start;
+      margin-top: 6px;
+    }
     .rv form {
       display: grid;
       gap: 10px;
@@ -2567,6 +2571,8 @@
         reviews: "შეფასებები",
         rate_this: "შეაფასე კერძი",
         edit_review: "შენი შეფასების შეცვლა",
+        edit_comment: "კომენტარის შეცვლა",
+        cancel_edit: "გაუქმება",
         your_name: "შენი სახელი",
         your_comment: "კომენტარი (არასავალდებულო)",
         send: "გაგზავნა",
@@ -2658,6 +2664,8 @@
         reviews: "Reviews",
         rate_this: "Rate this dish",
         edit_review: "Edit your review",
+        edit_comment: "Edit comment",
+        cancel_edit: "Cancel",
         your_name: "Your name",
         your_comment: "Comment (optional)",
         send: "Submit",
@@ -2748,6 +2756,8 @@
         reviews: "Отзывы",
         rate_this: "Оцените блюдо",
         edit_review: "Изменить отзыв",
+        edit_comment: "Изменить комментарий",
+        cancel_edit: "Отмена",
         your_name: "Ваше имя",
         your_comment: "Комментарий (необязательно)",
         send: "Отправить",
@@ -3279,7 +3289,8 @@
     /* ---------- dish dialog + reviews ---------- */
     let curDish = null,
       curQty = 1,
-      curStar = 0;
+      curStar = 0,
+      editOwnReview = false;
     function ownReview(dishId) {
       return localRev.find((r) => r.dish_id === dishId) || null;
     }
@@ -3289,6 +3300,7 @@
       curDish = d;
       curQty = 1;
       curStar = ownReview(d.id)?.rating || 0;
+      editOwnReview = false;
       renderDish();
       openDlg(dishDlg);
     }
@@ -3299,10 +3311,12 @@
           .filter((x) => x.dish_id === d.id)
           .sort((a, b) =>
             String(b.created_at).localeCompare(String(a.created_at)),
-          )
-          .slice(0, 20);
+          );
       const own = ownReview(d.id);
       const rated = !!own || store.get("ses_rated", []).includes(d.id);
+      const visibleReviews = rs.slice(0, 20);
+      if (own && !visibleReviews.some((x) => x.id === own.id))
+        visibleReviews.push(own);
       $("#dishBox").innerHTML =
         `<div class="sheet-head"><span class="eyebrow">${esc(L((DATA.cats.find((c) => c.id === d.cat) || {}).name))}</span><button type="button" class="x" data-close aria-label="${t("close")}">×</button></div>
   <div class="sheet-scroll"><div class="d-fig">${fig(d, true)}</div>
@@ -3311,14 +3325,13 @@
   <div class="d-buy"><span class="qty"><button type="button" data-q="-1" aria-label="−">−</button><span id="dq">${curQty}</span><button type="button" data-q="1" aria-label="+">+</button></span>
   ${d.available === false ? `<button class="btn btn-line" disabled>${t("sold_out")}</button>` : `<button type="button" class="btn btn-gold" data-addqty>${t("add")}</button>`}</div>
   <section class="rv" aria-label="${t("reviews")}"><div class="rv-sum"><b>${r ? r.avg.toFixed(1) : "–"}</b><div><span class="stars" aria-hidden="true">${starStr(r ? r.avg : 0)}</span><div class="note">${r ? r.n + " " + t("reviews_count") : t("no_reviews")}</div></div></div>
-  ${rs.length ? `<ul class="rv-list">${rs.map((x) => `<li><b>${esc(x.name)} <span class="stars" aria-label="${x.rating}/5">${starStr(x.rating)}</span></b>${x.comment ? `<p>${esc(x.comment)}</p>` : ""}<time>${esc(String(x.created_at).slice(0, 10))}</time></li>`).join("")}</ul>` : ""}
-  <form id="rvForm" novalidate><b>${own ? t("edit_review") : t("rate_this")}</b>
-  ${rated && !own ? `<p class="note">${t("already")}</p>` : ""}
+  ${visibleReviews.length ? `<ul class="rv-list">${visibleReviews.map((x) => `<li><b>${esc(x.name)} <span class="stars" aria-label="${x.rating}/5">${starStr(x.rating)}</span></b>${x.comment ? `<p>${esc(x.comment)}</p>` : ""}<time>${esc(String(x.created_at).slice(0, 10))}</time>${own && x.id === own.id ? `<button type="button" class="btn btn-line btn-sm rv-edit" data-edit-review>${editOwnReview ? t("cancel_edit") : t("edit_comment")}</button>` : ""}</li>`).join("")}</ul>` : ""}
+  ${!rated || (own && editOwnReview) ? `<form id="rvForm" novalidate><b>${own ? t("edit_review") : t("rate_this")}</b>
   <div class="star-in" role="group" aria-label="${t("rate_this")}">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-star="${n}" class="${n <= curStar ? "on" : ""}" aria-label="${n}/5">★</button>`).join("")}</div>
   <input class="field" id="rv-name" maxlength="40" autocomplete="given-name" placeholder="${t("your_name")}" aria-label="${t("your_name")}" value="${esc(own?.name || "")}">
   <textarea class="field" id="rv-comment" maxlength="300" placeholder="${t("your_comment")}" aria-label="${t("your_comment")}">${esc(own?.comment || "")}</textarea>
   <input class="hp" id="rv-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-  <button type="submit" class="btn btn-dark">${own ? t("save") : t("send")}</button></form></section></div>`;
+  <button type="submit" class="btn btn-dark">${own ? t("save") : t("send")}</button></form>` : rated && !own ? `<p class="note">${t("already")}</p>` : ""}</section></div>`;
     }
     let reviewSubmitting = false;
     function confirmReview() {
@@ -3394,6 +3407,7 @@
         done.push(curDish.id);
         store.set("ses_rated", done);
       }
+      editOwnReview = false;
       renderDish();
       reviewSubmitting = false;
       toast(msg, 3600, "success");
@@ -3502,6 +3516,11 @@
       if (g("[data-addqty]")) {
         addToCart(curDish.id, curQty);
         dishDlg.close();
+        return;
+      }
+      if (g("[data-edit-review]")) {
+        editOwnReview = !editOwnReview;
+        renderDish();
         return;
       }
       if ((el = g("[data-star]"))) {
